@@ -33,6 +33,7 @@ install -m 0644 "$SRC"/schemas/*.xml "$EXT_DIR/schemas/"
 glib-compile-schemas --strict "$EXT_DIR/schemas"
 chmod 0644 "$EXT_DIR/schemas/gschemas.compiled"
 install -m 0644 "$REPO_ROOT/packaging/deb/README.Debian" "$DOC_DIR/README.Debian"
+install -m 0644 "$REPO_ROOT/LICENSE" "$DOC_DIR/copyright"
 
 sed "s/@VERSION@/$VERSION/g" "$REPO_ROOT/packaging/deb/control.in" > "$STAGE/DEBIAN/control"
 dpkg-deb --build --root-owner-group "$STAGE" "$OUT/codex-tray_${VERSION}_all.deb"

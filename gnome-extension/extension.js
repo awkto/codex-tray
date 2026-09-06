@@ -14,7 +14,7 @@ function resetText(seconds) {
     if (!seconds) return '';
     return new Date(seconds * 1000).toLocaleString(undefined, {weekday: 'short', hour: '2-digit', minute: '2-digit'});
 }
-const Indicator = GObject.registerClass(class Indicator extends PanelMenu.Button {
+const Indicator = GObject.registerClass({GTypeName: 'CodexTrayIndicator'}, class Indicator extends PanelMenu.Button {
     _init(extension) {
         super._init(0.5, 'Codex usage');
         this._ext = extension;
