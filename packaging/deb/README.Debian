@@ -1,0 +1,19 @@
+codex-tray GNOME extension
+==========================
+
+Log out and back in after installation or upgrade, then run as the desktop user:
+  gnome-extensions enable codex-tray@awkto.github.io
+
+Install Codex CLI and sign in with ChatGPT using 'codex login'.
+Settings:
+  gnome-extensions prefs codex-tray@awkto.github.io
+
+The extension reads limits through the local Codex CLI; it never starts a model
+turn. Custom executable and Codex home paths are available in Preferences.
+No CLI or tokens are bundled in the Debian package.
+
+If migrating from a per-user ZIP, uninstall that copy first:
+  gnome-extensions uninstall codex-tray@awkto.github.io
+An old per-user extension can otherwise shadow the system package.
+
+Supports GNOME Shell 45-50. Desktop validation is still required.

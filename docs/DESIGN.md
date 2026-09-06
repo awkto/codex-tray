@@ -1,6 +1,16 @@
 # codex-tray design
 
-Windows-only fork of claude-tray at 9b2daa5, before mixed-provider support.
+Fork of claude-tray at 9b2daa5, before mixed-provider support.
+
+GNOME uses the local CLI via asynchronous Gio subprocess JSONL IO, with a bounded
+timeout, cancellation on disable/account change, and process cleanup. It shares
+pure quota/notification logic with Node tests. A GJS live integration check exercises
+the exact transport. Only Codex primary/secondary windows are rendered. Settings,
+UUID, schema and CSS are isolated from the Claude extension.
+
+Linux release CI attaches the extension ZIP and Architecture: all Debian package.
+The host's tools/publish-apt.sh downloads and checksum-validates the Debian release,
+then invokes the existing signed APT index generator without changing its repository.
 
 Account discovery validates each source through Codex app-server account/read. Native sources
 use the bundled executable and the selected CODEX_HOME. WSL sources use wsl.exe with explicit

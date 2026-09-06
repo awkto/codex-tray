@@ -1,0 +1,15 @@
+{
+  "uuid": "codex-tray@awkto.github.io",
+  "name": "Codex Usage Tray",
+  "description": "Codex 5-hour and weekly limits in the GNOME top bar, with reset times and alerts. Uses your existing Codex CLI ChatGPT sign-in.",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+  ],
+  "url": "https://github.com/awkto/codex-tray",
+  "settings-schema": "org.gnome.shell.extensions.codex-tray"
+}

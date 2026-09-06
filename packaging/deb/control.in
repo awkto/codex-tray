@@ -1,0 +1,11 @@
+Package: codex-tray
+Version: @VERSION@
+Section: gnome
+Priority: optional
+Architecture: all
+Maintainer: awkto <awkto@outlook.com>
+Depends: gnome-shell (>= 45), gir1.2-adw-1 (>= 1.4), gir1.2-gtk-4.0
+Homepage: https://github.com/awkto/codex-tray
+Description: Codex subscription usage monitor for GNOME Shell
+ Displays 5-hour and weekly Codex usage, reset times, and threshold alerts.
+ Requires an installed Codex CLI signed in with ChatGPT.

@@ -78,3 +78,23 @@ jobs:
           --title "codex-tray $env:GITHUB_REF_NAME"
           --generate-notes
           dist/*
+
+  gnome:
+    runs-on: ubuntu-latest
+    needs: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test and package Linux release
+        run: |
+          node tests/gnome-limits.mjs
+          for source in gnome-extension/*.js; do node --input-type=module --check < "$source"; done
+          bash tools/pack-gnome.sh
+          bash tools/pack-deb.sh "${GITHUB_REF_NAME#v}"
+          cd dist && sha256sum *.zip *.deb > linux-assets.sha256
+      - name: Upload Linux packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/*.deb dist/linux-assets.sha256
