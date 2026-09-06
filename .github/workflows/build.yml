@@ -17,3 +17,8 @@ jobs:
           dotnet-version: 8.0.x
       - run: dotnet build src/CodexTray/CodexTray.csproj -c Release
       - run: dotnet run --project tests/CodexTray.Tests -c Release
+      - run: dotnet run --project tests/CodexTray.WindowsSmoke -c Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-ui
+          path: screenshots/*.png
