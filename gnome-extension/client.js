@@ -62,6 +62,8 @@ function readResult(stream, id, cancel) {
 }
 export async function fetchUsage({command = '', home = '', timeoutSeconds = 20} = {}, cancel = new Gio.Cancellable()) {
     let process = null;
+    let input = null;
+    let output = null;
     let timedOut = false;
     let timer = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, timeoutSeconds, () => {
         timer = 0; timedOut = true; cancel.cancel(); return GLib.SOURCE_REMOVE;
@@ -73,8 +75,8 @@ export async function fetchUsage({command = '', home = '', timeoutSeconds = 20} 
         launcher.setenv('PATH', GLib.path_get_dirname(path) + ':' + (GLib.getenv('PATH') ?? '/usr/bin:/bin'), true);
         if (home.trim()) launcher.setenv('CODEX_HOME', home.trim(), true);
         process = launcher.spawnv([path, 'app-server']);
-        const input = new Gio.DataInputStream({base_stream: process.get_stdout_pipe()});
-        const output = process.get_stdin_pipe();
+        input = new Gio.DataInputStream({base_stream: process.get_stdout_pipe()});
+        output = process.get_stdin_pipe();
         await send(output, {id: 0, method: 'initialize', params: {
             clientInfo: {name: 'codex_tray', title: 'codex-tray', version: 'gnome'}}}, cancel);
         await readResult(input, 0, cancel);
@@ -90,6 +92,14 @@ export async function fetchUsage({command = '', home = '', timeoutSeconds = 20} 
         throw e;
     } finally {
         if (timer) GLib.source_remove(timer);
+        // Close the pipes explicitly so an npm wrapper's child also observes EOF.
+        for (const stream of [output, input]) {
+            if (!stream) continue;
+            await new Promise(resolve => stream.close_async(GLib.PRIORITY_DEFAULT, null, (s, result) => {
+                try { s.close_finish(result); } catch (_) { }
+                resolve();
+            }));
+        }
         try { process?.force_exit(); } catch (_) { }
         process?.wait_async(null, (proc, result) => { try { proc.wait_finish(result); } catch (_) { } });
     }
