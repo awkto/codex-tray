@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework>
+  <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+ </PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../../src/CodexTray/Models/UsageSnapshot.cs" Link="UsageSnapshot.cs"/>
+  <Compile Include="../../src/CodexTray/Services/CodexConnection.cs" Link="CodexConnection.cs"/>
+  <Compile Include="../../src/CodexTray/Services/AuthService.cs" Link="AuthService.cs"/>
+  <Compile Include="../../src/CodexTray/Services/UsageClient.cs" Link="UsageClient.cs"/>
+  <Compile Include="../../src/CodexTray/Services/SettingsService.cs" Link="SettingsService.cs"/>
+  <Compile Include="../../src/CodexTray/Services/UsagePoller.cs" Link="UsagePoller.cs"/>
+ </ItemGroup>
+</Project>

@@ -24,23 +24,29 @@ jobs:
         shell: bash
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
+      - name: Test account protocol and limits
+        run: dotnet run --project tests/CodexTray.Tests -c Release
+
       - name: Publish win-x64
         run: >
-          dotnet publish src/ClaudeTray/ClaudeTray.csproj -c Release -r win-x64 --self-contained
+          dotnet publish src/CodexTray/CodexTray.csproj -c Release -r win-x64 --self-contained
           -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none
           -o publish/win-x64
 
       - name: Publish win-arm64
         run: >
-          dotnet publish src/ClaudeTray/ClaudeTray.csproj -c Release -r win-arm64 --self-contained
+          dotnet publish src/CodexTray/CodexTray.csproj -c Release -r win-arm64 --self-contained
           -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none
           -o publish/win-arm64
 
-      # Code signing (issue #11): once Azure Trusted Signing is set up, sign
-      # publish/**/claude-tray.exe here with azure/trusted-signing-action, and the
-      # installer after the ISCC step. Guarded behind repo secrets AZURE_TENANT_ID etc.
+      - name: Bundle verified Codex authentication helper
+        shell: pwsh
+        run: ./tools/bundle-codex.ps1
+
+      - name: Verify bundled Windows account and browser login
+        run: dotnet run --project tests/CodexTray.Tests -c Release -- --helper publish/win-x64/tools/codex.exe
 
       - name: Build installer
         shell: pwsh
@@ -49,16 +55,16 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" `
             /DAppVersion=${{ steps.ver.outputs.version }} `
             /DPublishDir=${{ github.workspace }}\publish\win-x64 `
-            installer\claude-tray.iss
+            installer\codex-tray.iss
 
       - name: Package artifacts
         shell: pwsh
         run: |
           $v = "${{ steps.ver.outputs.version }}"
           New-Item -ItemType Directory dist | Out-Null
-          Compress-Archive -Path publish/win-x64/* -DestinationPath "dist/claude-tray-$v-win-x64.zip"
-          Compress-Archive -Path publish/win-arm64/* -DestinationPath "dist/claude-tray-$v-win-arm64.zip"
-          Move-Item "installer/Output/claude-tray-setup-$v.exe" dist/
+          Compress-Archive -Path publish/win-x64/* -DestinationPath "dist/codex-tray-$v-win-x64.zip"
+          Compress-Archive -Path publish/win-arm64/* -DestinationPath "dist/codex-tray-$v-win-arm64.zip"
+          Move-Item "installer/Output/codex-tray-setup-$v.exe" dist/
           Get-ChildItem dist | Get-FileHash -Algorithm SHA256 |
             ForEach-Object { "{0}  {1}" -f $_.Hash.ToLower(), (Split-Path $_.Path -Leaf) } |
             Set-Content dist/SHA256SUMS.txt
@@ -69,22 +75,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "$env:GITHUB_REF_NAME"
-          --title "claude-tray $env:GITHUB_REF_NAME"
+          --title "codex-tray $env:GITHUB_REF_NAME"
           --generate-notes
           dist/*
-
-  gnome-extension:
-    runs-on: ubuntu-latest
-    needs: release
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Pack extension
-        run: |
-          bash tools/pack-gnome.sh dist
-          cd dist && sha256sum *.zip > gnome-extension.sha256
-
-      - name: Upload to release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/gnome-extension.sha256
