@@ -16,4 +16,4 @@ If migrating from a per-user ZIP, uninstall that copy first:
   gnome-extensions uninstall codex-tray@awkto.github.io
 An old per-user extension can otherwise shadow the system package.
 
-Supports GNOME Shell 45-50. Desktop validation is still required.
+Supports GNOME Shell 45-50.

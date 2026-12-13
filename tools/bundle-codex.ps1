@@ -1,9 +1,9 @@
 param([string]$PublishRoot = "publish")
 $ErrorActionPreference = "Stop"
-$version = "rust-v0.153.4"
+$version = "rust-v0.177.4"
 $targets = @(
-    @{ Rid="win-x64"; Triple="x86_64-pc-windows-msvc"; Hash="444a3f0008050605cae73cd9b7a2dcac61294062dfaab56dd20430fd6498518b" },
-    @{ Rid="win-arm64"; Triple="aarch64-pc-windows-msvc"; Hash="b2e30b58328edf8b7ffec20bef5c4cc87467ec824917e7c67319c6a76b4cac44" }
+    @{ Rid="win-x64"; Triple="x86_64-pc-windows-msvc"; Hash="a7e945068d6eee4c2f6ffbaf0e7532fb1f2fbee787f87c967c0303d81a19b03b" },
+    @{ Rid="win-arm64"; Triple="aarch64-pc-windows-msvc"; Hash="c47721f18544b3b6c55f1a8da2ef9844ed5f7a47ca55882e4e8fb43818e46d43" }
 )
 foreach ($target in $targets) {
     $directory = Join-Path $PublishRoot "$($target.Rid)/tools"

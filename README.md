@@ -1,111 +1,136 @@
 # codex-tray
 
-A Windows tray app and GNOME Shell extension for your Codex subscription limits: **5-hour** and **weekly**.
+A tiny usage-limit monitor for Codex: a native **Windows** system-tray app and a **GNOME Shell**
+extension for Ubuntu. It shows your ChatGPT subscription's **5-hour** and **weekly** Codex limits.
 
-Click the tray icon for the same compact vertical bars and reset times as claude-tray.
-Choose whether the icon percentage and colour follow the 5-hour limit, weekly limit, or whichever
-is highest. Threshold, limit-reached and reset notifications are configurable per limit.
+Sibling of [claude-tray](https://github.com/awkto/claude-tray), forked from it at commit `9b2daa5`.
+Both can be installed side by side: settings, startup entries, extension UUID and update checks are
+separate.
+
+> **Unofficial.** This is a community project, not affiliated with or endorsed by OpenAI. It reads
+> limits through the Codex CLI's experimental app-server, so it may break when Codex changes.
+
+## What it does
+
+- **Tray icon** that changes colour as you approach your limits (green → orange → red, grey when
+  signed out or offline), with the percentage of the 5-hour limit, the weekly limit, or whichever
+  is higher. On GNOME the icon stays white by default and the percentage carries the colour; turn
+  off the monochrome icon in Preferences to tint it.
+- **Notifications** when a limit crosses a configurable threshold (default **90%**), when it reaches
+  100%, and optionally when it resets.
+- **Compact flyout**: click the tray icon and a small popup appears next to the tray with two
+  **vertical bars** (5-hour and weekly), each with a percentage and reset time.
+- **Easy sign-in**: sign in with ChatGPT in the browser, or connect an existing Codex CLI login,
+  including one inside **WSL**.
+- **Start at login** and (on Windows) a daily check for new releases.
 
 ## Install
 
-Download the installer or portable x64/ARM64 zip from
-[Releases](https://github.com/awkto/codex-tray/releases/latest).
-The installer is per-user, requires no administrator access, and can start the app with Windows.
-Keep the portable package's `tools` folder beside the executable.
-Windows binaries are currently unsigned.
+Everything installs from the files on the [latest release](https://github.com/awkto/codex-tray/releases/latest).
 
-## Connect
+### Windows
 
-On first startup, choose **Sign in with ChatGPT** or select a detected Windows/WSL account and click
-**Connect selected account**. You can rescan, or change accounts later through the tray menu.
+Download `codex-tray-setup-<version>.exe` and run it: per-user install, no admin needed,
+optional start-at-login. Portable zips (`win-x64` and `win-arm64`) are published alongside;
+keep the portable package's `tools` folder beside the executable.
 
-Discovery checks the native Codex home (including a custom `CODEX_HOME`), every WSL distribution's
-default user, and other users with `~/.codex/auth.json` under its home directories.
-WSL connections run Codex inside the selected distribution/user, including common npm/nvm installations.
-The distribution needs its own Codex CLI installation. Browser sign-in uses the bundled Windows
-helper and works without a separate Windows Codex install.
+Binaries are not code-signed yet, so SmartScreen may warn on first run.
 
-This app connects to the existing authentication source rather than copying rotating tokens.
-Codex handles sign-in and refresh. Disconnecting the monitor leaves the CLI signed in.
-A browser sign-in is stored separately under `%APPDATA%\codex-tray\codex`.
-Settings, startup entries, installer identity and update checks are separate from claude-tray.
+On first launch you'll get a connect window: **Sign in with ChatGPT** (browser), or pick a
+detected Codex account and click **Connect selected account**. The app scans the native Codex home
+(including a custom `CODEX_HOME`) *and every WSL distro's* home directories for `~/.codex/auth.json`.
+A WSL account needs the Codex CLI installed inside that distro (npm and nvm installs are found);
+browser sign-in uses the bundled Codex helper and needs no separate Windows install.
+You can rescan or switch accounts later from the tray menu.
 
-Only ChatGPT subscription accounts provide these windows; API-key accounts are not supported.
-The app uses [Codex account RPCs](https://learn.chatgpt.com/docs/app-server) and never starts a model
-turn. It polls every five minutes by default, retains stale results during temporary failures,
-and backs off when rate limited. If no windows are returned, the flyout says so.
+### Ubuntu / GNOME (24.04, 26.04, GNOME 45–50)
 
-## Development and releases
+The Ubuntu version is a GNOME Shell extension: a colour-coded indicator in the top bar with a
+popup showing the two usage bars, and desktop notifications at your alert threshold.
+It asks your local Codex CLI for the limits, so install Codex and sign in with `codex login`
+(ChatGPT account). Common native, npm and nvm installs are found automatically; Preferences
+lets you set a custom executable or Codex home.
 
-Forked from [awkto/claude-tray](https://github.com/awkto/claude-tray) commit
-`9b2daa5`, before Codex was added to that app.
+**Option A: `.deb` package** (system-wide):
 
-## GNOME / Ubuntu
-
-GNOME Shell 45–50 (including Ubuntu 24.04 and 26.04). Install Codex CLI and sign in
-with ChatGPT using `codex login`. The extension discovers common native/npm/nvm
-installations; Preferences supports custom executable and Codex home paths.
-
-Install through the existing awkto APT repository:
-
-```sh
-curl -fsSL https://gist.githubusercontent.com/awkto/7630588151f0a5c52c32efdff693d98e/raw/add-awkto-apt.sh | bash -s -- codex-tray
-# Log out and back in, then:
+```bash
+VERSION=0.2.0   # the latest release
+wget https://github.com/awkto/codex-tray/releases/download/v$VERSION/codex-tray_${VERSION}_all.deb
+sudo apt install ./codex-tray_${VERSION}_all.deb
+# Log out and back in once, then:
 gnome-extensions enable codex-tray@awkto.github.io
 ```
 
-Or install the Debian package from Releases:
+If you previously installed the zip, run `gnome-extensions uninstall codex-tray@awkto.github.io`
+first, otherwise the per-user copy shadows the system copy.
 
-```sh
-sudo apt install ./codex-tray_0.2.0_all.deb
-# Log out and back in, then enable as your desktop user:
-gnome-extensions enable codex-tray@awkto.github.io
-gnome-extensions prefs codex-tray@awkto.github.io
-```
+**Option B: extension zip** (current user only):
 
-Or install the release ZIP for your user:
-
-```sh
+```bash
+wget https://github.com/awkto/codex-tray/releases/latest/download/codex-tray@awkto.github.io.shell-extension.zip
 gnome-extensions install --force codex-tray@awkto.github.io.shell-extension.zip
-# Log out and back in, then enable as above.
+# Log out and back in (Wayland), then:
+gnome-extensions enable codex-tray@awkto.github.io
 ```
 
-When switching from ZIP to APT, uninstall the per-user copy first so it cannot
-shadow the system extension. After APT upgrades, log out and back in.
+Settings (limit shown in the panel, thresholds, poll interval, notifications, Codex paths) live
+under `gnome-extensions prefs codex-tray@awkto.github.io`. After upgrading, log out and back in.
 
-The panel icon and percentage follow the selected 5-hour, weekly, or worst limit.
-The popup shows both vertical bars, reset times, stale/error messages, Refresh,
-sign-in help and Preferences. Alerts cover thresholds, 100%, and optional resets.
-Polling defaults to five minutes; rate limits cause backoff. Opening the popup
-does not make an extra network request. The extension never starts a model turn.
+Checksums for all release files are in `SHA256SUMS.txt` and `linux-assets.sha256`.
 
-Linux release CI builds an extension ZIP and an architecture-independent Debian
-package with SHA256 checksums. Test and package locally:
+## How it gets data
 
-```sh
-node tests/gnome-limits.mjs
-bash tools/pack-gnome.sh
-bash tools/pack-deb.sh 0.2.0
-# Optional authenticated GJS integration test:
-gjs -m tests/gnome-live.js
+Both versions start `codex app-server` and call its `account/rateLimits/read` RPC (the CLI handles
+sign-in and token refresh). Only the `codex` bucket is used; its primary and secondary windows
+become the 5-hour and weekly bars (by window length, if the server ever swaps them). It never starts
+a model turn, so polling costs no usage.
+
+Polling defaults to every five minutes. Temporary failures keep the last result (marked stale),
+rate limiting backs off, and opening the popup does not make an extra request. If the account
+returns no windows, the popup says so rather than showing 0%.
+
+Only ChatGPT subscription accounts have these limits; API-key logins are not supported.
+
+## Privacy and credentials
+
+- The app never reads or copies your tokens. Codex handles sign-in and token refresh; the monitor
+  only receives the account type and email, limit percentages and reset times from `codex app-server`.
+- Connecting an existing CLI login uses it in place, and disconnecting the monitor leaves the CLI
+  signed in.
+- On Windows, a browser sign-in made through the app is kept in its own Codex home under
+  `%AppData%\codex-tray\codex`, separate from any CLI login. Settings live in
+  `%AppData%\codex-tray\settings.json` (no secrets, but the connected account's label, which
+  includes its email and WSL distro/user).
+- Network traffic comes from the Codex CLI talking to OpenAI as it normally does and, on Windows
+  once a day, the GitHub Releases API to check for a new version.
+
+## Building from source
+
+Windows app:
+
 ```
-
-## Windows development
-
-```sh
 dotnet build src/CodexTray/CodexTray.csproj -c Release
 dotnet run --project tests/CodexTray.Tests -c Release
 ```
 
-.NET 8 WPF, H.NotifyIcon and Windows toast notifications. Linux can cross-build the Windows app.
-The test harness runs on Linux and Windows and tests quota parsing and the account RPC transport.
-For local Windows browser sign-in, put the official Codex executable at `tools/codex.exe` beside
-the build output, or make `codex.exe` available on PATH.
+Requires the .NET 8 SDK. Cross-compiling from Linux works (`EnableWindowsTargeting` is set), and
+the test harness runs on Linux. For browser sign-in in a local build, put the official
+`codex.exe` at `tools/codex.exe` beside the build output, or have it on PATH; release builds
+bundle a pinned Codex with its Apache-2.0 notices.
 
-Main/PR CI builds and tests. Push a semver tag (`v0.1.0`, etc.) after main CI passes:
-Release CI publishes self-contained x64/ARM64 portable zips, an x64 installer and SHA256 checksums.
-It bundles Codex 0.153.4 with pinned SHA256 hashes and its Apache-2.0 notices.
-MinVer derives the app version from this repository's own tags.
+GNOME extension:
 
-Track work at [GitLab](https://gitlab.dnsif.ca/github/codex-tray).
-The app is MIT licensed; bundled Codex is Apache-2.0. This is an independent application.
+```bash
+node tests/gnome-limits.mjs          # quota parsing and notification logic
+bash tools/pack-gnome.sh             # extension zip
+bash tools/pack-deb.sh <version>     # .deb
+gjs -m tests/gnome-live.js           # optional: live check against your Codex login
+```
+
+Tech stack: .NET 8 / C# / WPF with `H.NotifyIcon.Wpf` on Windows, Inno Setup installer; GJS for the
+GNOME extension. GitHub Actions builds and tests on push/PR and publishes a release on semver tags
+(`v1.2.3`). See [docs/DESIGN.md](docs/DESIGN.md) for design notes.
+
+## License
+
+MIT. The bundled Codex CLI is Apache-2.0.
