@@ -9,7 +9,7 @@ the exact transport. Only Codex primary/secondary windows are rendered. Settings
 UUID, schema and CSS are isolated from the Claude extension.
 
 Linux release CI attaches the extension ZIP and Architecture: all Debian package.
-The host's tools/publish-apt.sh downloads and checksum-validates the Debian release,
+A host-side publish script (kept outside this repo) downloads and checksum-validates the Debian release,
 then invokes the existing signed APT index generator without changing its repository.
 
 Account discovery validates each source through Codex app-server account/read. Native sources
