@@ -32,7 +32,7 @@ retain the last snapshot; authentication failures clear it. Rate limiting applie
 backoff to manual and timer requests. Notifications and icon severity use the same two windows.
 
 Installer GUID, mutex, registry startup key, config directory, binary name and update URL
-are unique to codex-tray. The original mascot is replaced by a terminal glyph.
+are unique to codex-tray. The original mascot is replaced by the ChatGPT knot glyph (UXWing brand icon).
 
 Verification includes cross-platform protocol tests with a fake subprocess, quota fixtures,
 Windows WPF compilation and semver release packaging. Interactive Windows/WSL onboarding must

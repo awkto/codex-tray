@@ -54,7 +54,7 @@ lets you set a custom executable or Codex home.
 **Option A: `.deb` package** (system-wide):
 
 ```bash
-VERSION=0.2.0   # the latest release
+VERSION=0.2.1   # the latest release
 wget https://github.com/awkto/codex-tray/releases/download/v$VERSION/codex-tray_${VERSION}_all.deb
 sudo apt install ./codex-tray_${VERSION}_all.deb
 # Log out and back in once, then:
@@ -134,3 +134,7 @@ GNOME extension. GitHub Actions builds and tests on push/PR and publishes a rele
 ## License
 
 MIT. The bundled Codex CLI is Apache-2.0.
+
+The tray and app icons use the ChatGPT logo (via [UXWing](https://uxwing.com/chatgpt-icon/)) only to
+identify the product this app monitors. ChatGPT, Codex and OpenAI are trademarks of OpenAI; this
+project is not affiliated with or endorsed by OpenAI. The MIT licence does not cover the logo.

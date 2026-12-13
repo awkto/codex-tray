@@ -29,7 +29,7 @@ const Indicator = GObject.registerClass({GTypeName: 'CodexTrayIndicator'}, class
         this._backoff = 0;
         this._icons = {};
         for (const name of ['green', 'orange', 'red', 'gray', 'white'])
-            this._icons[name] = Gio.icon_new_for_string(extension.path + '/icons/terminal-' + name + '.svg');
+            this._icons[name] = Gio.icon_new_for_string(extension.path + '/icons/chatgpt-' + name + '.svg');
         const box = new St.BoxLayout();
         this._icon = new St.Icon({gicon: this._icons.gray, icon_size: 18});
         this._label = new St.Label({text: '', y_align: Clutter.ActorAlign.CENTER, style_class: 'cx-panel-label'});

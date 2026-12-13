@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 
 namespace CodexTray.Services;
 
-/// <summary>Coloured terminal glyph, or percentage, for the selected Codex quota.</summary>
+/// <summary>Coloured ChatGPT glyph, or percentage, for the selected Codex quota.</summary>
 public static class TrayIconRenderer
 {
     [DllImport("user32.dll", SetLastError = true)]
@@ -40,10 +40,7 @@ public static class TrayIconRenderer
         else
         {
             using var g = Graphics.FromImage(bmp);
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            using var pen = new Pen(tint, 3) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-            g.DrawLines(pen, new[] { new Point(5, 8), new Point(13, 16), new Point(5, 24) });
-            g.DrawLine(pen, 17, 24, 27, 24);
+            DrawGlyph(g, size, tint);
         }
 
         var hIcon = bmp.GetHicon();
@@ -60,6 +57,26 @@ public static class TrayIconRenderer
         {
             DestroyIcon(hIcon);
         }
+    }
+
+    private static Bitmap? _glyph;
+
+    /// <summary>White glyph mask (Assets/tray-glyph.png, embedded) recoloured to the tint, alpha kept.</summary>
+    private static void DrawGlyph(Graphics g, int size, Color tint)
+    {
+        if (_glyph is null)
+        {
+            using var stream = typeof(TrayIconRenderer).Assembly.GetManifestResourceStream("CodexTray.Assets.tray-glyph.png")
+                ?? throw new InvalidOperationException("tray-glyph.png resource missing");
+            using var loaded = new Bitmap(stream);
+            _glyph = new Bitmap(loaded);
+        }
+        using var tinted = new Bitmap(_glyph.Width, _glyph.Height);
+        for (var y = 0; y < _glyph.Height; y++)
+            for (var x = 0; x < _glyph.Width; x++)
+                tinted.SetPixel(x, y, Color.FromArgb(_glyph.GetPixel(x, y).A, tint.R, tint.G, tint.B));
+        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        g.DrawImage(tinted, 0, 0, size, size);
     }
 
     /// <summary>Digits centred and auto-fitted, so 100% still renders rather than clipping.</summary>
